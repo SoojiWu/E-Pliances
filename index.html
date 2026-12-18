@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <title>E-Pliances — Philippine Household &amp; Electrical Appliances | Official E-Bulsa Partner</title>
+  <meta name="description" content="Shop authentic Philippine household &amp; electrical appliances — inverter refrigerators, split aircons, washers, Smart TVs, and kitchen electrics with real-time E-Bulsa Card checkout and loyalty points.">
+
+  <link rel="icon" type="image/svg+xml" href="assets/logo-epliances.svg">
+  <link rel="apple-touch-icon" href="assets/logo-epliances.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/modals.css">
+</head>
+<body>
+  <a href="#catalog-section" class="skip-link">Skip to appliances catalog</a>
+
+  <!-- ==================== STICKY TOP NAVBAR (#0F172A) ==================== -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="#top" class="brand-link" id="brand-reset-link" aria-label="E-Pliances Home">
+        <img src="assets/logo-epliances.svg" alt="E-Pliances App Logo" class="brand-logo-img" width="42" height="42">
+        <span class="brand-text">
+          <span class="brand-name">E<span class="brand-hyphen" aria-hidden="true"></span>Pliances</span>
+          <span class="brand-sub">Home &amp; Electrical Appliances</span>
+        </span>
+      </a>
+
+      <!-- Live Search -->
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/>
+          <path d="M20 20L16.4 16.4" stroke-linecap="round"/>
+        </svg>
+        <label for="catalog-search" class="sr-only">Search appliances by name, brand, or SKU model code</label>
+        <input
+          type="search"
+          id="catalog-search"
+          class="search-input"
+          placeholder="Search Carrier aircon, Fujidenzo ref, SKU..."
+          autocomplete="off"
+        >
+        <button type="button" id="search-clear-btn" class="search-clear-btn is-hidden" aria-label="Clear search">&times;</button>
+      </div>
+
+      <!-- Linked Wallet Pill / Sign In -->
+      <div id="wallet-nav-slot" class="wallet-nav-slot"></div>
+
+      <!-- Utility Actions: Orders + Cart -->
+      <div class="nav-utility-btns">
+        <button type="button" id="open-orders-btn" class="nav-btn is-hidden" aria-label="Open Orders and Loyalty">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 8.5L12 3.5L3 8.5V15.5L12 20.5L21 15.5V8.5Z" stroke-linejoin="round"/>
+            <path d="M3 8.5L12 13.5L21 8.5M12 13.5V20.5" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-btn-label">Orders</span>
+          <span id="nav-pending-orders-badge" class="nav-badge-count is-hidden">0</span>
+        </button>
+
+        <button type="button" id="open-cart-btn" class="nav-btn" aria-label="Open shopping cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5"/>
+            <circle cx="18" cy="20" r="1.5"/>
+            <path d="M3 4H5.5L7.6 15.2C7.8 16.2 8.7 17 9.8 17H17.8C18.8 17 19.7 16.3 19.9 15.3L21.5 8H6.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-btn-label">Cart</span>
+          <span id="cart-count-badge" class="nav-badge-count num" data-count="0">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STOREFRONT ==================== -->
+  <main id="top" class="main-content">
+    <!-- Unified Full-Bleed E-Pliances Flagship Showroom Pavilion (merges seamlessly with Navbar) -->
+    <section class="brand-showcase-band" aria-label="E-Pliances Flagship Appliance Showroom and E-Bulsa Membership">
+      <!-- Subtle Architectural Circuit & Blueprint Grid Texture -->
+      <div class="brand-grid-bg" aria-hidden="true"></div>
+
+      <!-- Precision Technical Arcs Overlay -->
+      <svg class="brand-blueprint-arcs" viewBox="0 0 460 280" fill="none" aria-hidden="true">
+        <circle cx="360" cy="48" r="154" stroke="url(#epArcCyan)" stroke-width="1" stroke-dasharray="4 7" opacity="0.55"/>
+        <circle cx="360" cy="48" r="102" stroke="url(#epArcGold)" stroke-width="0.9" opacity="0.45"/>
+        <path d="M212 48H318" stroke="url(#epArcCyan)" stroke-width="1" opacity="0.4"/>
+        <circle cx="258" cy="48" r="3" fill="#21B1FF" opacity="0.65"/>
+        <circle cx="360" cy="48" r="4" fill="#FFD800" opacity="0.7"/>
+        <defs>
+          <linearGradient id="epArcCyan" x1="206" y1="0" x2="460" y2="200" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#21B1FF" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#21B1FF" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="epArcGold" x1="258" y1="0" x2="460" y2="160" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FFD800" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#FFD800" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="container brand-showcase-inner">
+        <!-- Authoritative E-Pliances Flagship Brand Identity Bar -->
+        <div class="brand-ribbon">
+          <div class="brand-ribbon-left">
+            <span class="brand-ribbon-badge">
+              <img src="assets/logo-epliances.svg" alt="" width="18" height="18" aria-hidden="true">
+              <span>E-Pliances Flagship</span>
+            </span>
+            <span class="brand-ribbon-sep" aria-hidden="true">&middot;</span>
+            <span class="brand-ribbon-note">102 DTI / DOE Certified 220V PH Appliances &middot; Free Shipping &#8369;5,000+</span>
+          </div>
+          <div class="brand-ribbon-right">
+            <span class="brand-live-dot" aria-hidden="true"></span>
+            <span class="brand-ribbon-clock num" id="holiday-ribbon-countdown">Flash Showroom Live</span>
+          </div>
+        </div>
+
+        <!-- Unified Architectural Pavilion: Live Product Showcase Carousel + Merged E-Bulsa Vault -->
+        <div class="hero-unified-stage">
+          <div class="hero-carousel" id="hero-carousel" aria-roledescription="carousel" aria-label="Featured E-Pliances Promotions">
+            <!-- Rendered & controlled by js/ui.js + js/app.js -->
+          </div>
+
+          <aside class="hero-loyalty-card" id="hero-loyalty-panel" aria-label="E-Bulsa Loyalty Tier Progress">
+            <!-- Dynamically hydrated by js/ui.js -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="container showroom-floor">
+      <!-- Graceful Network / Backend Sync Error Recovery Banner (Module E) -->
+      <div class="network-error-banner is-hidden" id="network-error-banner" role="alert" aria-live="assertive">
+        <div class="network-error-body">
+          <span class="network-error-icon" aria-hidden="true">&#9888;</span>
+          <div>
+            <strong>Connection / Sync Notice</strong>
+            <p id="network-error-message">Unable to reach live backend services. Showing cached catalog.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-yellow btn-sm" id="retry-sync-btn">Retry Connection</button>
+      </div>
+
+      <!-- Floating Elevated E-Pliances Voucher Dock (Bridges Dark Pavilion to Light Showroom) -->
+      <section class="voucher-strip" id="voucher-strip" aria-label="Claimable E-Pliances Store Vouchers">
+        <!-- Rendered by js/ui.js -->
+      </section>
+
+      <!-- Categories & Multi-Facet Filter Controls -->
+      <section class="catalog-controls" id="catalog-section" aria-label="Appliance Categories and Filters">
+        <div class="category-pills" id="category-pills" role="tablist" aria-label="Appliance categories">
+          <!-- Rendered by js/ui.js -->
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="filter-left-group">
+            <p class="results-summary" id="results-summary">Showing 102 appliances</p>
+            <div class="quick-filter-chips">
+              <label class="inverter-toggle" id="inverter-toggle-label" for="inverter-only-toggle">
+                <input type="checkbox" id="inverter-only-toggle">
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span>Inverter Only</span>
+              </label>
+              <button type="button" class="quick-chip" id="instock-filter-chip" aria-pressed="false">
+                &#10003; In Stock Only
+              </button>
+              <button type="button" class="quick-chip" id="flash-deals-chip" aria-pressed="false">
+                &#9889; Flash Deals
+              </button>
+              <button type="button" class="quick-chip" id="wishlist-filter-chip" aria-pressed="false">
+                &#9829; Saved (<span id="wishlist-count-label" class="num">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-selects-group">
+            <!-- Custom Brand Popover Dropdown (replaces native OS select) -->
+            <div class="custom-dd custom-dd--brands" id="dd-brand" data-dd-root="brand">
+              <button type="button" class="custom-dd-trigger" id="dd-brand-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="custom-dd-label" id="dd-brand-label">All Brands (29)</span>
+                <svg class="custom-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="custom-dd-menu custom-dd-menu--wide" id="dd-brand-menu" role="listbox" aria-label="Filter by brand">
+                <!-- Rendered by js/ui.js -->
+              </div>
+            </div>
+
+            <!-- Custom Price Range Dropdown -->
+            <div class="custom-dd" id="dd-price" data-dd-root="price">
+              <button type="button" class="custom-dd-trigger" id="dd-price-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="custom-dd-label" id="dd-price-label">All Prices</span>
+                <svg class="custom-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="custom-dd-menu" id="dd-price-menu" role="listbox" aria-label="Filter by price range">
+                <!-- Rendered by js/ui.js -->
+              </div>
+            </div>
+
+            <!-- Custom Sort Dropdown -->
+            <div class="custom-dd" id="dd-sort" data-dd-root="sort">
+              <button type="button" class="custom-dd-trigger" id="dd-sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="custom-dd-label" id="dd-sort-label">Sort: Featured</span>
+                <svg class="custom-dd-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="custom-dd-menu custom-dd-menu--right" id="dd-sort-menu" role="listbox" aria-label="Sort appliances">
+                <!-- Rendered by js/ui.js -->
+              </div>
+            </div>
+
+            <div class="view-mode-toggle" role="group" aria-label="Catalog layout view">
+              <button type="button" class="view-mode-btn is-active" data-view-mode="grouped" aria-pressed="true" title="Organize products by category">
+                By Category
+              </button>
+              <button type="button" class="view-mode-btn" data-view-mode="grid" aria-pressed="false" title="Show flat product grid">
+                All Grid
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 102-Appliance Organized Category Sections / Grid -->
+      <section aria-label="Appliances Catalog" id="catalog-display-root">
+        <div id="product-grid">
+          <!-- Rendered by js/ui.js -->
+        </div>
+        <div class="catalog-pagination is-hidden" id="catalog-pagination">
+          <!-- Rendered by js/ui.js -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Side-by-Side Compare Tray -->
+  <div class="compare-tray is-hidden" id="compare-tray" role="region" aria-label="Appliance comparison tray">
+    <!-- Rendered by js/ui.js -->
+  </div>
+
+  <!-- ==================== FOOTER (#0F172A) ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-link" style="margin-bottom: 12px;">
+            <img src="assets/logo-epliances-wordmark.svg" alt="E-Pliances — Home & Electrical Appliances" class="footer-wordmark-img" width="210" height="45">
+          </div>
+          <p class="footer-text">
+            Nationwide appliance delivery across Metro Manila, Luzon, Visayas, and Mindanao. Authorized dealer of Carrier, LG, Samsung, Fujidenzo, Condura, Panasonic, TCL, La Germania, Elba, Tecnogas, Imarflex, Hanabishi, Asahi, Philips, Tefal, 3D, and Omni.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">E-Bulsa Loyalty Tiers</h3>
+          <ul class="footer-list">
+            <li>Starter (&#8369;0 &ndash; &#8369;24,999): 1 pt / &#8369;200</li>
+            <li>Plus (&#8369;25,000 &ndash; &#8369;74,999): 1 pt / &#8369;150</li>
+            <li>Volt (&#8369;75,000+): 1 pt / &#8369;100</li>
+            <li>1 Point = &#8369;1.00 &middot; Redeem from 100 pts (up to 50% subtotal)</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Buyer Guarantees &amp; Care</h3>
+          <ul class="footer-list">
+            <li>100% Authentic DTI / DOE Certified PH Units (220&ndash;230V / 60Hz)</li>
+            <li>Standard, Express Next-Day &amp; Free Showroom Store Pickup</li>
+            <li>Hotline: (02) 8845-7700 &middot; Showrooms: Makati, QC, Cebu, Davao</li>
+            <li>All prices VAT-inclusive (12% BIR VAT shown at checkout)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 E-Pliances Philippines Corp. Integrated with E-Bulsa E-Wallet.</span>
+        <span class="sync-status-pill" id="footer-sync-status">
+          <span class="sync-dot"></span>
+          <span>Checking backend connection&hellip;</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div class="overlay-backdrop drawer-backdrop" id="cart-drawer-backdrop" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+      <div class="drawer-header">
+        <div>
+          <h2 id="cart-drawer-title" style="font-size: 1.12rem;">Your Cart</h2>
+          <p class="text-slate" id="cart-drawer-subtitle" style="font-size: 0.8rem;">0 items selected</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm is-hidden" id="clear-cart-trigger-btn">Clear Cart</button>
+          <button type="button" class="close-icon-btn" data-close-overlay="cart-drawer-backdrop" aria-label="Close cart">&times;</button>
+        </div>
+      </div>
+
+      <div class="drawer-body" id="cart-drawer-items">
+        <!-- Rendered by js/ui.js -->
+      </div>
+
+      <div class="drawer-footer" id="cart-drawer-footer">
+        <!-- Rendered by js/ui.js -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== SIGN IN WITH E-BULSA MODAL ==================== -->
+  <div class="overlay-backdrop" id="auth-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-header modal-header--navy">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="auth-ebulsa-logo" aria-hidden="true"></span>
+          <div>
+            <h2 id="auth-modal-title" style="font-size: 1.08rem;">Sign in with E-Bulsa</h2>
+            <p style="font-size: 0.78rem; color: #94A3B8;">Sync your live balance, card, saved shipping &amp; points</p>
+          </div>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="auth-modal-backdrop" aria-label="Close sign in modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Create E-Bulsa Account</button>
+        </div>
+
+        <div id="auth-error-box" class="form-alert is-hidden" role="alert"></div>
+
+        <form id="ebulsa-signin-form" class="form-grid" novalidate>
+          <div class="field" data-field="signin-identifier">
+            <label for="signin-identifier">Email or Philippine Mobile Number</label>
+            <input type="text" id="signin-identifier" required placeholder="maria.santos@ebulsa.demo or 09178423319" autocomplete="username" aria-describedby="err-signin-identifier">
+            <span class="field-error" id="err-signin-identifier" role="alert"></span>
+          </div>
+          <div class="field" data-field="signin-password">
+            <label for="signin-password">Password</label>
+            <input type="password" id="signin-password" required placeholder="Enter your E-Bulsa password" autocomplete="current-password" aria-describedby="err-signin-password">
+            <span class="field-error" id="err-signin-password" role="alert"></span>
+          </div>
+          <button type="submit" id="signin-submit-btn" class="btn btn-primary btn-lg btn-block">
+            Sign in with E-Bulsa
+          </button>
+        </form>
+
+        <form id="ebulsa-signup-form" class="form-grid is-hidden" novalidate>
+          <div class="signup-perk-callout">
+            <span class="tier-chip">New Account Gift</span>
+            <span>Sign up now to receive <strong>3 Free Welcome Vouchers</strong> (<code class="mono">WELCOME300</code>, <code class="mono">WELCOME1000</code>, <code class="mono">FREESHIPNEW</code>) + <strong>100 Bonus Points</strong>!</span>
+          </div>
+          <div class="form-row-3">
+            <div class="field" data-field="signup-first">
+              <label for="signup-first">First Name</label>
+              <input type="text" id="signup-first" required placeholder="Juan" aria-describedby="err-signup-first">
+              <span class="field-error" id="err-signup-first" role="alert"></span>
+            </div>
+            <div class="field" data-field="signup-middle">
+              <label for="signup-middle">Middle Name</label>
+              <input type="text" id="signup-middle" placeholder="Reyes">
+            </div>
+            <div class="field" data-field="signup-age">
+              <label for="signup-age">Age</label>
+              <input type="number" id="signup-age" required min="18" max="120" value="28" aria-describedby="err-signup-age">
+              <span class="field-error" id="err-signup-age" role="alert"></span>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field" data-field="signup-last">
+              <label for="signup-last">Last Name</label>
+              <input type="text" id="signup-last" required placeholder="Dela Cruz" aria-describedby="err-signup-last">
+              <span class="field-error" id="err-signup-last" role="alert"></span>
+            </div>
+            <div class="field" data-field="signup-phone">
+              <label for="signup-phone">PH Mobile Number</label>
+              <input type="tel" id="signup-phone" required placeholder="09171234567" aria-describedby="err-signup-phone">
+              <span class="field-error" id="err-signup-phone" role="alert"></span>
+            </div>
+          </div>
+          <div class="field" data-field="signup-email">
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" required placeholder="juan.delacruz@email.com" autocomplete="email" aria-describedby="err-signup-email">
+            <span class="field-error" id="err-signup-email" role="alert"></span>
+          </div>
+          <div class="field" data-field="signup-password">
+            <label for="signup-password">Password (min. 6 characters)</label>
+            <input type="password" id="signup-password" required minlength="6" placeholder="Create a secure password" autocomplete="new-password" aria-describedby="err-signup-password">
+            <span class="field-error" id="err-signup-password" role="alert"></span>
+          </div>
+          <button type="submit" id="signup-submit-btn" class="btn btn-cyan btn-lg btn-block">
+            Create Linked E-Bulsa Account
+          </button>
+        </form>
+
+        <!-- Conditionally rendered ONLY when Firebase keys are not yet filled in -->
+        <div id="demo-fallback-slot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT & ORDER CONFIRMATION MODAL ==================== -->
+  <div class="overlay-backdrop" id="checkout-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--xl" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="checkout-modal-title" style="font-size: 1.16rem;">Secure Checkout</h2>
+          <p class="text-slate" id="checkout-modal-subtitle" style="font-size: 0.8rem;">Authoritative stock &amp; centavos price verification</p>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="checkout-modal-backdrop" aria-label="Close checkout">&times;</button>
+      </div>
+
+      <div class="modal-body" id="checkout-modal-body">
+        <!-- Dynamically rendered by js/ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDERS & LOYALTY MODAL ==================== -->
+  <div class="overlay-backdrop" id="orders-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--lg" role="dialog" aria-modal="true" aria-labelledby="orders-modal-title">
+      <div class="modal-header modal-header--navy">
+        <div>
+          <h2 id="orders-modal-title" style="font-size: 1.15rem;">Orders &amp; E-Bulsa Loyalty</h2>
+          <p style="font-size: 0.78rem; color: #94A3B8;">Track lifecycle status, confirm deliveries, cancel active orders, and view ledger</p>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="orders-modal-backdrop" aria-label="Close orders and loyalty modal">&times;</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab-btn is-active" data-orders-tab="loyalty" role="tab" aria-selected="true">Membership &amp; Card</button>
+        <button type="button" class="modal-tab-btn" data-orders-tab="vouchers" role="tab" aria-selected="false">
+          My Vouchers <span id="vouchers-tab-badge" class="tier-chip num">0</span>
+        </button>
+        <button type="button" class="modal-tab-btn" data-orders-tab="orders" role="tab" aria-selected="false">
+          My Orders <span id="orders-tab-badge" class="tier-chip num">0</span>
+        </button>
+        <button type="button" class="modal-tab-btn" data-orders-tab="ledger" role="tab" aria-selected="false">
+          E-Bulsa Ledger
+        </button>
+      </div>
+
+      <div class="modal-body" id="orders-modal-body">
+        <!-- Dynamically rendered by js/ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL PRODUCT DETAIL MODAL ==================== -->
+  <div class="overlay-backdrop" id="quickview-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--xl" role="dialog" aria-modal="true" aria-labelledby="quickview-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="quickview-modal-title" style="font-size: 1.12rem;">Appliance Details</h2>
+          <p class="text-slate" id="quickview-modal-sub" style="font-size: 0.8rem;"></p>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="quickview-modal-backdrop" aria-label="Close appliance details">&times;</button>
+      </div>
+      <div class="modal-body" id="quickview-modal-body">
+        <!-- Dynamically rendered by js/ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDE-BY-SIDE COMPARE MODAL ==================== -->
+  <div class="overlay-backdrop" id="compare-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--xl" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+      <div class="modal-header modal-header--navy">
+        <div>
+          <h2 id="compare-modal-title" style="font-size: 1.12rem;">Compare Appliances Side-by-Side</h2>
+          <p style="font-size: 0.78rem; color: #94A3B8;">Compare PH energy ratings, stock, voltage, warranty, and E-Bulsa points earned</p>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="compare-modal-backdrop" aria-label="Close comparison">&times;</button>
+      </div>
+      <div class="modal-body" id="compare-modal-body">
+        <!-- Dynamically rendered by js/ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW ACCOUNT WELCOME GIFT MODAL ==================== -->
+  <div class="overlay-backdrop overlay-backdrop--top" id="welcome-gift-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--md" role="dialog" aria-modal="true" aria-labelledby="welcome-gift-title">
+      <div class="modal-header modal-header--navy">
+        <div>
+          <h2 id="welcome-gift-title" style="font-size: 1.15rem;">Welcome Gift Pack Unlocked!</h2>
+          <p style="font-size: 0.78rem; color: #94A3B8;">Your new E-Pliances &times; E-Bulsa membership rewards are ready</p>
+        </div>
+        <button type="button" class="close-icon-btn" data-close-overlay="welcome-gift-modal-backdrop" aria-label="Close welcome gift">&times;</button>
+      </div>
+      <div class="modal-body" id="welcome-gift-modal-body">
+        <!-- Rendered by js/ui.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DESTRUCTIVE ACTION CONFIRMATION MODAL ==================== -->
+  <div class="overlay-backdrop overlay-backdrop--top" id="confirm-modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" style="font-size: 1.05rem;">Confirm Action</h2>
+        <button type="button" class="close-icon-btn" data-close-overlay="confirm-modal-backdrop" aria-label="Cancel">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="text-slate" style="font-size: 0.9rem; margin-bottom: 18px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close-overlay="confirm-modal-backdrop" id="confirm-modal-cancel-btn">Keep It</button>
+          <button type="button" class="btn btn-danger" id="confirm-modal-proceed-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Feedback -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

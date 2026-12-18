@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="E-Pliances App Logo">
+  <defs>
+    <!-- Flagship Deep Navy to Royal Sapphire Squircle -->
+    <linearGradient id="epBg" x1="12" y1="8" x2="116" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="52%" stop-color="#0B2A5B"/>
+      <stop offset="100%" stop-color="#005BB5"/>
+    </linearGradient>
+
+    <!-- Top-Left Architectural Glass Specular -->
+    <radialGradient id="epGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(28 22) rotate(42) scale(86 64)">
+      <stop offset="0%" stop-color="#21B1FF" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#0077E6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Rim Border Gradient -->
+    <linearGradient id="epRim" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#21B1FF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#FFD800" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- Machined Aluminum White for the Architectural 'E' Chassis -->
+    <linearGradient id="epMetal" x1="30" y1="24" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+
+    <!-- Energized Power Bar ('-' of E-Pliances): Cyan to Volt Yellow -->
+    <linearGradient id="epVoltBar" x1="38" y1="64" x2="98" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#21B1FF"/>
+      <stop offset="65%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#FFD800"/>
+    </linearGradient>
+
+    <filter id="epShadow" x="18" y="18" width="96" height="96" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#020617" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Precision Squircle Chassis -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#epBg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#epGlow)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" stroke="url(#epRim)" stroke-width="3"/>
+
+  <!-- Subtle Technical Inner Frame Corner Accents -->
+  <path d="M22 18H106" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Iconic Architectural 'E' Monogram Formed as a Sleek Electrical Plug & Appliance Frame -->
+  <g filter="url(#epShadow)">
+    <!-- Solid Left Spine + Top & Bottom Machined Prong Rails -->
+    <path
+      d="M34 31C34 27.6863 36.6863 25 40 25H92C95.3137 25 98 27.6863 98 31V35.5C98 38.8137 95.3137 41.5 92 41.5H52V86.5H92C95.3137 86.5 98 89.1863 98 92.5V97C98 100.314 95.3137 103 92 103H40C36.6863 103 34 100.314 34 97V31Z"
+      fill="url(#epMetal)"
+    />
+
+    <!-- Precision Plug Notch Accents on Top & Bottom Prong Tips -->
+    <circle cx="88.5" cy="33.25" r="2.6" fill="#0B2A5B"/>
+    <circle cx="88.5" cy="94.75" r="2.6" fill="#0B2A5B"/>
+
+    <!-- Center Energized Power Prong / Hyphen Bar ('E-' Pulse) -->
+    <rect x="47" y="55.5" width="44" height="17" rx="8.5" fill="url(#epVoltBar)"/>
+
+    <!-- Crisp Inner Power Pulse Cutout & Live Volt Indicator -->
+    <path d="M56 64H73" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="82.5" cy="64" r="3.4" fill="#0F172A"/>
+
+    <!-- Subtle Left Socket Accent Notch -->
+    <rect x="27" y="57" width="7" height="14" rx="3.5" fill="#21B1FF"/>
+  </g>
+</svg>

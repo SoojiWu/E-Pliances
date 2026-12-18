@@ -1,0 +1,267 @@
+/* ==========================================================================
+   E-Pliances — Base Reset, Mobile/iOS Ergonomics, Typography & Accessibility
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--navy);
+  background-color: var(--bg-canvas);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+h1, h2, h3, h4, h5 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--navy);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+a,
+label,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ebulsa-cyan);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--ebulsa-yellow);
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-left: max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+  }
+}
+
+.main-content {
+  flex: 1;
+  padding: 0 0 64px;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding: 0 0 76px;
+  }
+}
+
+.showroom-floor {
+  position: relative;
+  z-index: 10;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Tabular Numerals for pixel-aligned currency, quantities, points & totals */
+.num,
+.price-current,
+.price-original,
+.wallet-pill-balance,
+.cart-line-price,
+.vcard-balance,
+.points-kpi strong,
+.ledger-amount,
+.summary-row strong,
+.summary-row--total span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-slate {
+  color: var(--slate);
+}
+
+.text-green {
+  color: var(--eco-green);
+}
+
+.text-navy {
+  color: var(--navy);
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Prevent iOS Safari input auto-zoom on mobile touch screens */
+@media (max-width: 767px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Strict Contrast Enforcement Classes (Always #0F172A on #FFD800 or #21B1FF) */
+.surface-yellow {
+  background-color: var(--ebulsa-yellow);
+  color: var(--navy);
+}
+
+.surface-cyan {
+  background-color: var(--ebulsa-cyan);
+  color: var(--navy);
+}
+
+.surface-cyan-soft {
+  background-color: var(--ebulsa-cyan-soft);
+  color: var(--navy);
+}
+
+/* Clean Official E-Pliances Receipt Print Layout */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+
+  .site-header,
+  .main-content,
+  .site-footer,
+  .compare-tray,
+  .toast-container,
+  .no-print,
+  .close-icon-btn,
+  .modal-tabs,
+  .order-action-btns,
+  .order-status-filters {
+    display: none !important;
+  }
+
+  .overlay-backdrop {
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+  }
+
+  .overlay-backdrop:not(.is-open) {
+    display: none !important;
+  }
+
+  .modal-dialog {
+    max-width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+  }
+
+  .modal-body {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+}

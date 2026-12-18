@@ -1,0 +1,74 @@
+/* ==========================================================================
+   E-Pliances x E-Bulsa — 60-30-10 Design System Tokens
+   --------------------------------------------------------------------------
+   60% Neutral Base       : #F4F7FA (canvas), #FFFFFF (cards), #E2E8F0 (borders)
+   30% Brand & Typography : #0F172A (deep navy), #475569 (slate), #0077E6 (primary CTA)
+   10% E-Bulsa Accents    : #21B1FF / #EBF7FF (cyan), #FFD800 (yellow),
+                            #FF218C (flash magenta — discounts only), #16A34A (eco green)
+   Contrast Rule          : Always use #0F172A text on #FFD800 and #21B1FF backgrounds.
+   ========================================================================== */
+
+:root {
+  /* 60% Neutral Showroom Base */
+  --bg-canvas: #F4F7FA;
+  --bg-card: #FFFFFF;
+  --bg-stage: #F8FAFC;
+  --bg-subtle: #EFF4F8;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* 30% Brand & Typography */
+  --navy: #0F172A;
+  --navy-elevated: #1E293B;
+  --navy-border: #334155;
+  --slate: #475569;
+  --slate-muted: #64748B;
+  --blue-primary: #0077E6;
+  --blue-hover: #005BB5;
+  --blue-soft: #E0F0FF;
+
+  /* 10% E-Bulsa Accents */
+  --ebulsa-cyan: #21B1FF;
+  --ebulsa-cyan-soft: #EBF7FF;
+  --ebulsa-cyan-border: #93DAFF;
+  --ebulsa-yellow: #FFD800;
+  --ebulsa-yellow-hover: #F2CC00;
+  --ebulsa-yellow-track: #E2E8F0;
+  --discount-magenta: #FF218C;
+  --eco-green: #16A34A;
+  --eco-green-soft: #ECFDF5;
+  --eco-green-border: #BBF7D0;
+
+  /* Functional Feedback (distinct from discount magenta) */
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --danger-border: #FECACA;
+  --warning-bg: #FFFBEB;
+  --warning-border: #FDE68A;
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.16);
+
+  /* Layout & Motion */
+  --container-max: 1280px;
+  --header-height: 74px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms var(--ease);
+  --transition-base: 220ms var(--ease);
+}
