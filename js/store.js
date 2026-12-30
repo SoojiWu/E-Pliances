@@ -63,6 +63,7 @@ import {
 
 const DEMO_DB_KEY = 'epliances_demo_ebulsa_db_v2';
 const DEMO_SESSION_KEY = 'epliances_demo_active_uid_v1';
+const GUEST_ORDERS_KEY = 'epliances_guest_orders_v1';
 
 export const DEMO_PERSONAS = [
   {
@@ -456,6 +457,7 @@ class EPliancesStore {
         } else {
           this.state.initialized = true;
           this.state.isLoading = false;
+          this.state.orders = this._readGuestOrders();
           this.emit();
         }
       } catch (err) {
@@ -538,7 +540,7 @@ class EPliancesStore {
         this.state.isLoading = false;
         this.state.isDemoMode = false;
         this.state.user = null;
-        this.state.orders = [];
+        this.state.orders = this._readGuestOrders();
         this.state.transactions = [];
         this.emit();
         return;
@@ -743,6 +745,65 @@ class EPliancesStore {
     return { ok: true, code: cleanCode, voucher };
   }
 
+  _readGuestOrders() {
+    try {
+      const raw = localStorage.getItem(GUEST_ORDERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  _writeGuestOrders(orders) {
+    try {
+      localStorage.setItem(GUEST_ORDERS_KEY, JSON.stringify(orders));
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  /**
+   * Ingests a real authenticated E-Bulsa user profile returned from the linked E-Bulsa website.
+   */
+  syncLinkedEBulsaProfile(handoff) {
+    if (!handoff || !handoff.uid) return null;
+    const dbData = this._readDemoDb();
+    const uid = String(handoff.uid);
+    const existing = dbData.users[uid] || {};
+
+    const merged = normalizeUserDoc(uid, {
+      ...existing,
+      firstName: handoff.firstName || existing.firstName || 'E-Bulsa',
+      middleName: handoff.middleName !== undefined ? handoff.middleName : (existing.middleName || ''),
+      lastName: handoff.lastName || existing.lastName || 'Member',
+      age: Number(handoff.age) || existing.age || 25,
+      phone: handoff.phone || existing.phone || '',
+      email: handoff.email || existing.email || '',
+      ebulsaCardNumber: handoff.ebulsaCardNumber || existing.ebulsaCardNumber || generateCardNumber(),
+      balance: handoff.balance !== undefined ? Number(handoff.balance) : (existing.balance || 0),
+      loyaltyTier: handoff.loyaltyTier || existing.loyaltyTier || 'Starter',
+      annualSpend: handoff.annualSpend !== undefined ? Number(handoff.annualSpend) : (existing.annualSpend || 0),
+      availablePoints: handoff.availablePoints !== undefined ? Number(handoff.availablePoints) : (existing.availablePoints || 0),
+      pendingPoints: handoff.pendingPoints !== undefined ? Number(handoff.pendingPoints) : (existing.pendingPoints || 0),
+      kycVerified: handoff.kycVerified !== undefined ? Boolean(handoff.kycVerified) : Boolean(existing.kycVerified),
+      claimedVouchers: Array.from(new Set([
+        ...(existing.claimedVouchers || []),
+        ...(handoff.isNewSignup ? WELCOME_VOUCHER_CODES : []),
+        'EPFLASH200'
+      ])),
+      usedVouchers: existing.usedVouchers || []
+    });
+
+    dbData.users[uid] = merged;
+    this._writeDemoDb(dbData);
+    localStorage.setItem(DEMO_SESSION_KEY, uid);
+    this._syncDemoStateFromStorage(uid);
+    this.state.isDemoMode = false;
+    this.emit();
+    return this.state.user;
+  }
+
   async logout() {
     if (this.firebaseReady) {
       await signOut(auth);
@@ -751,7 +812,7 @@ class EPliancesStore {
     localStorage.removeItem(DEMO_SESSION_KEY);
     this.state.user = null;
     this.state.isDemoMode = false;
-    this.state.orders = [];
+    this.state.orders = this._readGuestOrders();
     this.state.transactions = [];
     this.emit();
   }
@@ -962,8 +1023,8 @@ class EPliancesStore {
     idempotencyKey = null
   }) {
     const activeUser = this.state.user;
-    if (!activeUser) {
-      throw new Error('Please sign in with E-Bulsa before placing an order.');
+    if (!activeUser && paymentMethod === PAYMENT_METHODS.EBULSA_CARD) {
+      throw new Error('Please sign in with E-Bulsa to pay using your E-Bulsa Card.');
     }
 
     // Duplicate-order protection: return cached result if same idempotencyKey already succeeded
@@ -982,7 +1043,7 @@ class EPliancesStore {
 
     try {
       const payload = {
-        uid: activeUser.uid,
+        uid: activeUser ? activeUser.uid : 'guest',
         orderId,
         txId,
         trackingCode,
@@ -993,14 +1054,16 @@ class EPliancesStore {
         voucherCode,
         paymentMethod,
         paymentMeta,
-        requestedPoints,
+        requestedPoints: activeUser ? requestedPoints : 0,
         deliveryInfo,
-        saveShipping
+        saveShipping: Boolean(activeUser && saveShipping)
       };
 
-      const result = this.firebaseReady
-        ? await this._placeOrderFirestore(payload)
-        : await this._placeOrderDemo(payload);
+      const result = !activeUser
+        ? await this._placeOrderGuest(payload)
+        : (this.firebaseReady
+            ? await this._placeOrderFirestore(payload)
+            : await this._placeOrderDemo(payload));
 
       if (idempotencyKey) {
         this.processedIdempotencyKeys.set(idempotencyKey, result);
@@ -1009,6 +1072,92 @@ class EPliancesStore {
     } finally {
       this.inFlightCheckout = false;
     }
+  }
+
+  /**
+   * Guest Checkout for Cash on Delivery (COD) and Bank Transfer (InstaPay / PESONet).
+   * Verifies catalog pricing in integer centavos, deducts live stock atomically, and persists receipt.
+   */
+  async _placeOrderGuest({
+    orderId,
+    trackingCode,
+    cartLines,
+    deliveryMethod,
+    regionId,
+    includeInstallation,
+    voucherCode,
+    paymentMethod,
+    paymentMeta,
+    deliveryInfo
+  }) {
+    const calc = buildAuthoritativeOrderCalculation({
+      cartLines,
+      deliveryMethod,
+      regionId,
+      includeInstallation,
+      voucherCode,
+      paymentMethod,
+      tierName: 'Starter',
+      availablePoints: 0,
+      requestedPoints: 0,
+      usedVouchers: []
+    });
+
+    const { snapshotItems, requestedByProduct, totals, voucherCode: appliedVoucher } = calc;
+
+    const dbData = this._readDemoDb();
+    dbData.inventory = { ...buildDefaultInventoryMap(), ...(dbData.inventory || {}) };
+    for (const [productId, neededQty] of Object.entries(requestedByProduct)) {
+      const currentStock = Math.max(0, Math.floor(Number(dbData.inventory[productId] ?? 0)));
+      if (currentStock < neededQty) {
+        const seed = APPLIANCES.find((p) => p.id === productId);
+        throw new Error(
+          `Insufficient stock for ${seed ? seed.name : productId} (${currentStock} remaining, ${neededQty} requested).`
+        );
+      }
+    }
+
+    for (const [productId, neededQty] of Object.entries(requestedByProduct)) {
+      dbData.inventory[productId] = Math.max(0, dbData.inventory[productId] - neededQty);
+    }
+    this._writeDemoDb(dbData);
+    this.state.inventory = { ...dbData.inventory };
+
+    const nowIso = new Date().toISOString();
+    const orderRecord = {
+      id: orderId,
+      uid: 'guest',
+      items: snapshotItems,
+      subtotal: totals.subtotal,
+      shippingFee: totals.shippingFee,
+      installationFee: totals.installationFee,
+      voucherCode: appliedVoucher,
+      voucherDiscount: totals.voucherDiscount,
+      discountFromPoints: 0,
+      vatIncluded: totals.vatIncluded,
+      totalPaid: totals.totalPaid,
+      paymentMethod,
+      paymentMeta: paymentMeta || null,
+      deliveryMethod,
+      trackingCode,
+      deliveryInfo: deliveryInfo || null,
+      pointsEarned: 0,
+      status: ORDER_STATUSES.PENDING,
+      createdAt: nowIso
+    };
+
+    const guestOrders = this._readGuestOrders();
+    guestOrders.unshift(orderRecord);
+    this._writeGuestOrders(guestOrders);
+    this.state.orders = guestOrders;
+    this.emit();
+
+    return {
+      orderId,
+      txId: null,
+      order: orderRecord,
+      totals
+    };
   }
 
   async _placeOrderFirestore({
@@ -1299,7 +1448,20 @@ class EPliancesStore {
   /* ==================== ORDER LIFECYCLE MUTATIONS ==================== */
   async advanceOrderToShipped(orderId) {
     const activeUser = this.state.user;
-    if (!activeUser) throw new Error('Please sign in first.');
+    if (!activeUser) {
+      const guestOrders = this._readGuestOrders();
+      const order = guestOrders.find((o) => o.id === orderId);
+      if (!order) throw new Error('Order not found.');
+      if (order.status === ORDER_STATUSES.DELIVERED || order.status === ORDER_STATUSES.CANCELLED) {
+        throw new Error('Order can no longer be marked as shipped.');
+      }
+      order.status = ORDER_STATUSES.SHIPPED;
+      order.shippedAt = new Date().toISOString();
+      this._writeGuestOrders(guestOrders);
+      this.state.orders = guestOrders;
+      this.emit();
+      return { orderId, status: ORDER_STATUSES.SHIPPED };
+    }
 
     if (this.firebaseReady) {
       const orderRef = doc(db, 'orders', orderId);
@@ -1331,7 +1493,19 @@ class EPliancesStore {
 
   async confirmOrderDelivery(orderId) {
     const activeUser = this.state.user;
-    if (!activeUser) throw new Error('Please sign in first.');
+    if (!activeUser) {
+      const guestOrders = this._readGuestOrders();
+      const order = guestOrders.find((o) => o.id === orderId);
+      if (!order) throw new Error('Order not found.');
+      if (order.status === ORDER_STATUSES.DELIVERED) throw new Error('Delivery already confirmed.');
+      if (order.status === ORDER_STATUSES.CANCELLED) throw new Error('Cannot confirm delivery on a cancelled order.');
+      order.status = ORDER_STATUSES.DELIVERED;
+      order.deliveredAt = new Date().toISOString();
+      this._writeGuestOrders(guestOrders);
+      this.state.orders = guestOrders;
+      this.emit();
+      return { orderId, releasedPoints: 0, qualifyingSpend: 0, previousTier: 'Starter', nextTier: 'Starter', upgraded: false, nextAnnualSpend: 0 };
+    }
 
     if (this.firebaseReady) {
       return this._confirmDeliveryFirestore(activeUser.uid, orderId);
@@ -1453,7 +1627,27 @@ class EPliancesStore {
    */
   async cancelOrder(orderId) {
     const activeUser = this.state.user;
-    if (!activeUser) throw new Error('Please sign in first.');
+    if (!activeUser) {
+      const guestOrders = this._readGuestOrders();
+      const order = guestOrders.find((o) => o.id === orderId);
+      if (!order) throw new Error('Order not found.');
+      if (order.status === ORDER_STATUSES.DELIVERED) throw new Error('Delivered orders cannot be cancelled.');
+      if (order.status === ORDER_STATUSES.CANCELLED) throw new Error('This order is already cancelled.');
+      const dbData = this._readDemoDb();
+      dbData.inventory = { ...buildDefaultInventoryMap(), ...(dbData.inventory || {}) };
+      (order.items || []).forEach((it) => {
+        const qty = Math.max(0, Math.floor(Number(it.qty) || 0));
+        dbData.inventory[it.id] = (dbData.inventory[it.id] || 0) + qty;
+      });
+      this._writeDemoDb(dbData);
+      this.state.inventory = { ...dbData.inventory };
+      order.status = ORDER_STATUSES.CANCELLED;
+      order.cancelledAt = new Date().toISOString();
+      this._writeGuestOrders(guestOrders);
+      this.state.orders = guestOrders;
+      this.emit();
+      return { orderId, refundedAmount: 0, restoredPoints: 0 };
+    }
 
     if (this.firebaseReady) {
       return this._cancelOrderFirestore(activeUser.uid, orderId);

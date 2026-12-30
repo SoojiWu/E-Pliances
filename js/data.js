@@ -88,63 +88,63 @@ export const SHIPPING_REGIONS = [
 export const HERO_CAROUSEL_SLIDES = [
   {
     id: 'slide-cooling',
-    eyebrow: 'E-PLIANCES COOLING SHOWROOM · 5-STAR INVERTERS',
+    eyebrow: 'Inverter Cooling',
     badge: '-14% OFF',
-    headline: 'Smart Inverter Cooling. Cut Up to 60% Off Electric Bills.',
-    copy: 'Upgrade your home with whisper-quiet Full DC Split & Dual Inverter Aircons from Carrier & LG. Earn up to 360 E-Bulsa points plus stackable E-Pliances vouchers.',
+    headline: 'Smart Inverter Cooling. Save Up to 60% on Energy.',
+    copy: 'Full DC Split & Dual Inverter aircons from Carrier and LG with E-Bulsa rewards.',
     primaryCta: { label: 'Inspect Carrier 1.5HP', action: 'quickview', target: 'ep-carrier-split-15hp' },
-    secondaryCta: { label: 'Shop Cooling (17)', action: 'category', target: 'Cooling & Air Quality' },
+    secondaryCta: { label: 'Shop Cooling', action: 'category', target: 'Cooling & Air Quality' },
     theme: 'midnight-frost',
     featuredProducts: [
       { id: 'ep-carrier-split-15hp', label: 'Carrier 1.5HP Split', tag: 'Best Seller', price: 36000, image: 'assets/products/split-aircon.png' },
       { id: 'ep-lg-winac-10hp', label: 'LG 1.0HP ThinQ', tag: 'Dual Inverter', price: 19800, image: 'assets/products/window-aircon.png' }
     ],
-    perks: ['5-Star DOE CSPF Rated', 'Authorized PH Install Ready', 'Free Shipping ₱5,000+']
+    perks: []
   },
   {
     id: 'slide-welcome',
-    eyebrow: 'E-PLIANCES × E-BULSA · NEW MEMBER PACK',
+    eyebrow: 'New Member Pack',
     badge: 'FREE ₱1,500+ PACK',
-    headline: 'Unlock 3 Free E-Pliances Vouchers + 100 Bonus Points.',
-    copy: 'Create your free linked E-Bulsa account at E-Pliances and instantly receive WELCOME300, WELCOME1000, FREESHIPNEW, plus 100 spendable points.',
+    headline: 'Get 3 Free Vouchers + 100 Bonus Points.',
+    copy: 'Create your linked E-Bulsa account and unlock WELCOME300, WELCOME1000, and FREESHIPNEW.',
     primaryCta: { label: 'Create Free Account', action: 'signup', target: 'signup' },
-    secondaryCta: { label: 'Explore Member Perks', action: 'membership', target: 'vouchers' },
+    secondaryCta: { label: 'Member Perks', action: 'membership', target: 'vouchers' },
     theme: 'midnight-champagne',
     featuredProducts: [
-      { id: 'ep-panasonic-dryer-105', label: 'Panasonic Heat Pump', tag: 'Flagship Pick', price: 44900, image: 'assets/products/heatpump-dryer.png' },
+      { id: 'ep-panasonic-dryer-105', label: 'Panasonic Heat Pump', tag: 'Flagship', price: 44900, image: 'assets/products/heatpump-dryer.png' },
       { id: 'ep-lg-frontload-85', label: 'LG 8.5kg AI DD™', tag: 'Top Rated', price: 28500, image: 'assets/products/frontload-washer.png' }
     ],
-    perks: ['3 Auto-Credited Vouchers', '+100 Bonus Points (₱100)', 'Starter → Plus → Volt Tiers']
+    perks: []
   },
   {
     id: 'slide-refs',
-    eyebrow: 'E-PLIANCES KITCHEN & REFRIGERATION',
+    eyebrow: 'Refrigeration',
     badge: '-15% OFF',
-    headline: 'Keep Every Harvest Fresh with 5-Star Inverter Refs.',
-    copy: 'Engineered for Philippine kitchens — explore matte-black 20 cu.ft. Side-by-Side refrigerators and No-Frost family inverters from LG, Fujidenzo & Condura.',
-    primaryCta: { label: 'Inspect LG 20 cu.ft. Ref', action: 'quickview', target: 'ep-lg-sbs-ref-20' },
-    secondaryCta: { label: 'Shop Refrigeration (17)', action: 'category', target: 'Refrigeration' },
+    headline: '5-Star Inverter Refrigerators for Every Kitchen.',
+    copy: 'Matte-black Side-by-Side and No-Frost inverters from LG, Fujidenzo, and Condura.',
+    primaryCta: { label: 'Inspect LG 20 cu.ft.', action: 'quickview', target: 'ep-lg-sbs-ref-20' },
+    secondaryCta: { label: 'Shop Refrigeration', action: 'category', target: 'Refrigeration' },
     theme: 'midnight-evergreen',
     featuredProducts: [
       { id: 'ep-lg-sbs-ref-20', label: 'LG 20 cu.ft. SBS', tag: 'Matte Black', price: 42250, image: 'assets/products/side-by-side-ref.png' },
       { id: 'ep-fujidenzo-ref-105', label: 'Fujidenzo 10.5 cu.ft.', tag: '5-Star DOE', price: 22000, image: 'assets/products/twodoor-ref.png' }
     ],
-    perks: ['10–20 Yr Compressor Warranty', 'Stackable INVERTER500', 'Atomic E-Bulsa Checkout']
+    perks: []
   },
   {
     id: 'slide-cinema',
-    eyebrow: 'E-PLIANCES HOME ENTERTAINMENT STUDIO',
+    eyebrow: 'Home Entertainment',
     badge: '-18% OFF',
-    headline: 'Bring True 4K QLED & Dolby Atmos Home.',
-    copy: 'Pair bezel-less 55"–75" 4K Google Smart TVs from TCL, Sony & LG with wireless Dolby Atmos soundbars, backed by official Philippine warranties.',
-    primaryCta: { label: 'Inspect Dolby Soundbar', action: 'quickview', target: 'ep-samsung-soundbar-q600' },
-    secondaryCta: { label: 'Shop Entertainment (17)', action: 'category', target: 'Home Entertainment & Care' },
+    headline: '4K QLED Smart TVs & Dolby Atmos Audio.',
+    copy: 'Bezel-less 55"–75" Google TVs and wireless soundbars with official PH warranties.',
+    primaryCta: { label: 'Inspect Soundbar', action: 'quickview', target: 'ep-samsung-soundbar-q600' },
+    secondaryCta: { label: 'Shop Entertainment', action: 'category', target: 'Home Entertainment & Care' },
     theme: 'midnight-sapphire',
     featuredProducts: [
       { id: 'ep-tcl-tv-55uhd', label: 'TCL 55" 4K QLED', tag: '4K HDR10+', price: 32000, image: 'assets/products/smart-tv.png' },
       { id: 'ep-samsung-soundbar-q600', label: 'Samsung 3.1.2ch Atmos', tag: 'Flash Deal', price: 13990, image: 'assets/products/soundbar.png' }
     ],
-    perks: ['4K QLED & Dolby Atmos', 'Earn Up to 320 E-Bulsa Pts', '7-Day Showroom Replacement']
+    perks: []
   }
 ];
 

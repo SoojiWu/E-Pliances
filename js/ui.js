@@ -59,12 +59,22 @@ export function renderWalletNavSlot(storeState) {
 
   if (!storeState.user) {
     slot.innerHTML = `
-      <button type="button" class="btn-ebulsa-signin" id="nav-signin-btn">
-        ${getEBulsaMarkSvg(22)}
-        <span>Sign in with E-Bulsa</span>
+      <button type="button" class="btn-ebulsa-signin" id="nav-signin-btn" title="Open E-Bulsa website to sign in and link your wallet">
+        ${getEBulsaMarkSvg(20)}
+        <span class="ebulsa-signin-full">Sign in with E-Bulsa</span>
+        <span class="ebulsa-signin-short">E-Bulsa</span>
       </button>
     `;
-    if (ordersBtn) ordersBtn.classList.add('is-hidden');
+    const mobWalletLabel = document.getElementById('mob-nav-wallet-label');
+    if (mobWalletLabel) mobWalletLabel.textContent = 'Sign In';
+    const guestActiveOrders = (storeState.orders || []).filter(
+      (o) => o.status !== ORDER_STATUSES.DELIVERED && o.status !== ORDER_STATUSES.CANCELLED
+    ).length;
+    if (ordersBtn) ordersBtn.classList.toggle('is-hidden', (storeState.orders || []).length === 0);
+    if (pendingOrdersBadge) {
+      pendingOrdersBadge.textContent = String(guestActiveOrders);
+      pendingOrdersBadge.classList.toggle('is-hidden', guestActiveOrders === 0);
+    }
     return;
   }
 
@@ -90,6 +100,9 @@ export function renderWalletNavSlot(storeState) {
       </span>
     </button>
   `;
+
+  const mobWalletLabel = document.getElementById('mob-nav-wallet-label');
+  if (mobWalletLabel) mobWalletLabel.textContent = 'E-Bulsa';
 
   if (ordersBtn) ordersBtn.classList.remove('is-hidden');
   if (pendingOrdersBadge) {
@@ -149,7 +162,6 @@ export function renderHeroCarousel(activeIndex, cdParts, isSignedIn) {
           <div class="carousel-slide carousel-slide--${escapeHtml(slide.theme)} ${isCurrent ? 'is-active' : ''}" data-slide-idx="${idx}" aria-hidden="${!isCurrent}">
             <div class="carousel-slide-copy">
               <div class="carousel-top-badges">
-                <span class="carousel-eyebrow"><span aria-hidden="true">&#9889;</span> ${escapeHtml(slide.eyebrow)}</span>
                 ${isDiscountBadge
                   ? `<span class="badge-discount">${escapeHtml(slide.badge)}</span>`
                   : `<span class="tier-chip">${escapeHtml(slide.badge)}</span>`}
@@ -158,9 +170,8 @@ export function renderHeroCarousel(activeIndex, cdParts, isSignedIn) {
               <h1 class="carousel-headline">${escapeHtml(slide.headline)}</h1>
               <p class="carousel-desc">${escapeHtml(slide.copy)}</p>
 
-              <!-- Live Flash Showroom Countdown Tiles -->
-              <div class="holiday-countdown-strip" aria-label="E-Pliances flash promo countdown">
-                <span class="holiday-cd-label">Flash Deal Ends</span>
+              <div class="holiday-countdown-strip" aria-label="Flash promo countdown">
+                <span class="holiday-cd-label">Ends in</span>
                 <div class="holiday-cd-grid num">
                   <div class="holiday-cd-tile"><strong data-cd-hours>${escapeHtml(cd.hours)}</strong><span>Hrs</span></div>
                   <span class="holiday-cd-colon" aria-hidden="true">:</span>
@@ -187,10 +198,6 @@ export function renderHeroCarousel(activeIndex, cdParts, isSignedIn) {
                 >
                   ${escapeHtml(slide.secondaryCta.label)}
                 </button>
-              </div>
-
-              <div class="carousel-perks-row">
-                ${slide.perks.map((perk) => `<span><i aria-hidden="true">&#10003;</i> ${escapeHtml(perk)}</span>`).join('')}
               </div>
             </div>
 
@@ -258,13 +265,12 @@ export function renderHeroLoyaltyPanel(storeState, activeClaimedVouchers = []) {
   panel.innerHTML = `
     <div class="hero-loyalty-top">
       <div>
-        <div class="hero-loyalty-kicker">
-          <span class="vault-kicker-dot" aria-hidden="true"></span>
-          <span>${user ? 'Live E-Bulsa Vault' : 'E-Pliances × E-Bulsa Membership'}</span>
-        </div>
         <h2 class="hero-loyalty-heading">
-          ${user ? `Hi, ${escapeHtml(user.firstName)} — ${escapeHtml(activeTier)}` : 'Join Free · Claim ₱1,500+'}
+          ${user ? `Hi, ${escapeHtml(user.firstName)}` : 'E-Bulsa Rewards'}
         </h2>
+        <p style="font-size:0.78rem; color:#CBD5E1; margin-top:2px;">
+          ${user ? `${activeClaimedCount} vouchers ready · 1 pt = ₱1.00` : '1 pt = ₱1.00 · 3 free vouchers on sign-up'}
+        </p>
       </div>
       <span class="tier-chip tier-chip--lg">${escapeHtml(activeTier)}</span>
     </div>
@@ -276,16 +282,11 @@ export function renderHeroLoyaltyPanel(storeState, activeClaimedVouchers = []) {
           <strong class="vault-stat-value num">${formatPHP(user.balance, true)}</strong>
         </div>
         <div class="vault-stat vault-stat--right">
-          <span class="vault-stat-label">Spendable Points</span>
+          <span class="vault-stat-label">Available Points</span>
           <strong class="vault-stat-pts num">&#9733; ${formatNumber(user.availablePoints)} pts</strong>
         </div>
       </div>
-    ` : `
-      <div class="vault-guest-gift-card">
-        <span class="tier-chip">New Member Pack</span>
-        <p>Create a free E-Pliances account to instantly unlock <strong>3 Welcome Vouchers</strong> &amp; <strong>+100 Bonus Points</strong>.</p>
-      </div>
-    `}
+    ` : ''}
 
     <div class="hero-tier-rates">
       ${TIER_LIST.map((t) => `
@@ -297,21 +298,20 @@ export function renderHeroLoyaltyPanel(storeState, activeClaimedVouchers = []) {
       `).join('')}
     </div>
 
-    <div class="progress-block progress-block--dark">
-      <div class="progress-header">
-        <span class="num">${user ? `Annual Spend: ${formatPHP(annualSpend)}` : 'Unlock Plus & Volt Exclusive Perks'}</span>
-        <span class="num" style="color:var(--ebulsa-yellow);">${progress.percent}%</span>
+    ${user ? `
+      <div class="progress-block progress-block--dark">
+        <div class="progress-header">
+          <span class="num">Annual Spend: ${formatPHP(annualSpend)}</span>
+          <span class="num" style="color:var(--ebulsa-yellow);">${progress.percent}%</span>
+        </div>
+        <div class="progress-track progress-track--dark" role="progressbar" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" style="width: ${progress.percent}%;"></div>
+        </div>
+        <div class="hero-loyalty-foot">
+          <span>${escapeHtml(progressText)}</span>
+        </div>
       </div>
-      <div class="progress-track progress-track--dark" role="progressbar" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100">
-        <div class="progress-fill" style="width: ${progress.percent}%;"></div>
-      </div>
-      <div class="hero-loyalty-foot">
-        <span>${escapeHtml(progressText)}</span>
-        ${user
-          ? `<strong class="num" style="color:#E2E8F0;">${activeClaimedCount} active vouchers</strong>`
-          : `<strong style="color:var(--ebulsa-yellow);">1 pt = ₱1.00</strong>`}
-      </div>
-    </div>
+    ` : ''}
 
     <div class="vault-cta-row">
       ${user ? `
@@ -341,51 +341,44 @@ export function renderVoucherStrip(claimedVouchers, storeState) {
   const userTier = user ? user.loyaltyTier : 'Starter';
   const usedVouchers = user ? (user.usedVouchers || []) : [];
 
-  const visibleVouchers = STORE_VOUCHERS.filter((v) => {
+  const allVisible = STORE_VOUCHERS.filter((v) => {
     if (v.isWelcomeGift) {
       return Boolean(user && claimedVouchers.includes(v.code));
     }
     return true;
   });
 
-  const activeClaimedCount = visibleVouchers.filter(
+  // Always show exactly 4 fixed side-to-side vouchers so the row is balanced, whole, and never clipped
+  const primaryRow = allVisible.slice(0, 4);
+  const extraCount = Math.max(0, allVisible.length - primaryRow.length);
+
+  const activeClaimedCount = allVisible.filter(
     (v) => claimedVouchers.includes(v.code) && !usedVouchers.includes(v.code)
   ).length;
 
   strip.innerHTML = `
     <div class="voucher-strip-head">
       <div class="voucher-strip-title">
-        <span class="mall-pill"><span aria-hidden="true">&#9889;</span> E-Pliances Vouchers</span>
-        <span>Stackable with E-Bulsa Points &amp; Mall Discounts</span>
+        <span class="mall-pill"><span aria-hidden="true">&#9889;</span> Store Vouchers</span>
       </div>
       <div class="voucher-strip-actions">
         <span class="voucher-active-badge num">
-          ${activeClaimedCount} active in wallet
+          ${activeClaimedCount} ready
         </span>
-        <div class="voucher-scroll-controls" aria-label="Scroll vouchers">
-          <button type="button" class="voucher-scroll-btn" id="voucher-scroll-prev" aria-label="Scroll vouchers left">&lsaquo;</button>
-          <button type="button" class="voucher-scroll-btn" id="voucher-scroll-next" aria-label="Scroll vouchers right">&rsaquo;</button>
-        </div>
         ${user ? `
-          <button type="button" class="btn btn-ghost btn-sm" id="strip-open-vouchers-btn">My Voucher Wallet &rarr;</button>
-        ` : ''}
+          <button type="button" class="btn btn-ghost btn-sm" id="strip-open-vouchers-btn">
+            ${extraCount > 0 ? `All Vouchers (+${extraCount})` : 'My Vouchers'} &rarr;
+          </button>
+        ` : `
+          <button type="button" class="btn btn-yellow btn-sm" id="strip-create-acc-btn">
+            Claim 3 Free Vouchers
+          </button>
+        `}
       </div>
     </div>
 
-    ${!user ? `
-      <div class="welcome-promo-bar">
-        <div>
-          <strong style="font-size:0.88rem; color:#FFFFFF;">&#9889; E-Pliances New Member Welcome Pack: 3 Free Vouchers + 100 Bonus Points</strong>
-          <p>Create a free account to instantly claim <code class="mono" style="color:var(--ebulsa-yellow);">WELCOME300</code>, <code class="mono" style="color:var(--ebulsa-yellow);">WELCOME1000</code>, and <code class="mono" style="color:var(--ebulsa-yellow);">FREESHIPNEW</code>.</p>
-        </div>
-        <button type="button" class="btn btn-yellow btn-sm" id="strip-create-acc-btn">
-          Create Free Account &amp; Claim
-        </button>
-      </div>
-    ` : ''}
-
-    <div class="voucher-tickets-grid voucher-tickets-grid--scroll" id="voucher-scroll-rail">
-      ${visibleVouchers.map((v) => {
+    <div class="voucher-tickets-grid" id="voucher-scroll-rail">
+      ${primaryRow.map((v) => {
         const isUsed = v.oneTimeUse && usedVouchers.includes(v.code);
         const isClaimed = claimedVouchers.includes(v.code);
         const isLocked = Boolean(v.minTier && (!user || !meetsTierRequirement(userTier, v.minTier)));
@@ -400,12 +393,16 @@ export function renderVoucherStrip(claimedVouchers, storeState) {
         if (isUsed) {
           btnHtml = `<button type="button" class="btn btn-sm btn-ghost" disabled>Used</button>`;
         } else if (isLocked) {
-          btnHtml = `<button type="button" class="btn btn-sm btn-secondary" data-locked-voucher="${escapeHtml(v.code)}">&#128274; ${escapeHtml(v.minTier)}</button>`;
+          btnHtml = `<button type="button" class="btn btn-sm btn-secondary" data-locked-voucher="${escapeHtml(v.code)}">${escapeHtml(v.minTier)}</button>`;
         } else if (isClaimed) {
           btnHtml = `<button type="button" class="btn btn-sm btn-eco" disabled>&#10003; Ready</button>`;
         } else {
           btnHtml = `<button type="button" class="btn btn-sm btn-navy" data-claim-voucher="${escapeHtml(v.code)}">Claim</button>`;
         }
+
+        const shortSub = v.subtitle
+          .replace(/Cart w\/ Inverter Unit/i, 'Inverter units')
+          .replace(/Plus & Volt Members Only/i, 'Plus & Volt');
 
         return `
           <div class="${cardClass}">
@@ -414,8 +411,8 @@ export function renderVoucherStrip(claimedVouchers, storeState) {
                 <span class="voucher-ticket-amount num">${escapeHtml(v.title)}</span>
                 <span class="voucher-ticket-tag">${escapeHtml(v.tag)}</span>
               </div>
-              <span class="voucher-ticket-sub">${escapeHtml(v.subtitle)}</span>
-              <span class="voucher-code-pill">Code: ${escapeHtml(v.code)}</span>
+              <span class="voucher-ticket-sub">${escapeHtml(shortSub)}</span>
+              <span class="voucher-code-pill">${escapeHtml(v.code)}</span>
             </div>
             ${btnHtml}
           </div>
@@ -464,6 +461,63 @@ export function renderWelcomeGiftModal(user) {
       </button>
     </div>
   `;
+}
+
+export function renderSearchSuggestions(rawQuery, items, totalCount, activeIndex = -1) {
+  const box = document.getElementById('search-suggestions');
+  if (!box) return;
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed) {
+    box.classList.add('is-hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  if (!items || items.length === 0) {
+    box.innerHTML = `
+      <div class="search-sug-empty">
+        No appliances found for <strong>"${escapeHtml(trimmed)}"</strong>. Try TV, Aircon, Ref, Washer, Fan, or a brand name.
+      </div>
+    `;
+    box.classList.remove('is-hidden');
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="search-sug-header">
+      <span>Best matches for "${escapeHtml(trimmed)}"</span>
+      <span class="num">${totalCount} ${totalCount === 1 ? 'result' : 'results'}</span>
+    </div>
+    <div class="search-sug-list">
+      ${items.map((p, idx) => `
+        <button
+          type="button"
+          class="search-sug-item ${idx === activeIndex ? 'is-active' : ''}"
+          role="option"
+          aria-selected="${idx === activeIndex}"
+          data-sug-product="${escapeHtml(p.id)}"
+        >
+          <span class="search-sug-thumb">
+            <img src="${escapeHtml(p.image)}" alt="">
+          </span>
+          <span class="search-sug-meta">
+            <span class="search-sug-title">${escapeHtml(p.name)}</span>
+            <span class="search-sug-sub">
+              ${idx === 0 ? '<span class="search-sug-top-tag">Best Match</span>' : ''}
+              <span>${escapeHtml(p.brand)}</span>
+              <span>&middot;</span>
+              <span>${escapeHtml(p.category)}</span>
+            </span>
+          </span>
+          <span class="search-sug-price num">${formatPHP(p.price)}</span>
+        </button>
+      `).join('')}
+    </div>
+    <button type="button" class="search-sug-footer" id="search-sug-view-all-btn">
+      Press Enter to jump to all ${totalCount} ${totalCount === 1 ? 'result' : 'results'} &darr;
+    </button>
+  `;
+  box.classList.remove('is-hidden');
 }
 
 export function renderFooterSyncStatus(storeState) {
@@ -598,6 +652,16 @@ export function renderCustomFilterDropdowns(allProducts, filters, brandSearchQue
   }
 }
 
+const CATEGORY_SHORT_LABELS = {
+  'All Appliances': 'All',
+  'Refrigeration': 'Refrigeration',
+  'Laundry': 'Laundry',
+  'Cooling & Air Quality': 'Cooling',
+  'Large Cooking Appliances': 'Cooking',
+  'Small Kitchen Electrics': 'Kitchen',
+  'Home Entertainment & Care': 'Entertainment'
+};
+
 export function renderCategoryPills(allProducts, activeCategory) {
   const container = document.getElementById('category-pills');
   if (!container) return;
@@ -607,15 +671,17 @@ export function renderCategoryPills(allProducts, activeCategory) {
       ? allProducts.length
       : allProducts.filter((p) => p.category === cat).length;
     const isActive = cat === activeCategory;
+    const shortLabel = CATEGORY_SHORT_LABELS[cat] || cat;
     return `
       <button
         type="button"
         class="cat-pill ${isActive ? 'is-active' : ''}"
         data-category="${escapeHtml(cat)}"
+        title="${escapeHtml(cat)}"
         role="tab"
         aria-selected="${isActive}"
       >
-        <span>${escapeHtml(cat)}</span>
+        <span>${escapeHtml(shortLabel)}</span>
         <span class="cat-pill-count num">${count}</span>
       </button>
     `;
@@ -712,6 +778,15 @@ function renderSingleProductCard(product, activeTier, wishlistIds, compareIds, i
   `;
 }
 
+export function getShelfPreviewCount() {
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  if (w >= 1440) return 5;
+  if (w >= 1024) return 4;
+  if (w >= 768) return 3;
+  if (w >= 375) return 4;
+  return 3;
+}
+
 export function renderProductGrid(
   filteredProducts,
   totalCount,
@@ -720,7 +795,7 @@ export function renderProductGrid(
   wishlistIds,
   compareIds,
   inventoryMap,
-  visibleLimit = 24,
+  visibleLimit = 20,
   viewMode = 'grouped',
   expandedCategories = {},
   isLoading = false
@@ -789,7 +864,10 @@ export function renderProductGrid(
   if (activeFilters.flashOnly) filterNotes.push('Flash Deals');
   if (activeFilters.wishlistOnly) filterNotes.push('Saved');
   if (activeFilters.brand !== 'all') filterNotes.push(activeFilters.brand);
-  if (activeFilters.priceRange !== 'all') filterNotes.push(activeFilters.priceRange);
+  if (activeFilters.priceRange !== 'all') {
+    const priceLbl = PRICE_OPTIONS.find((o) => o.value === activeFilters.priceRange)?.label || activeFilters.priceRange;
+    filterNotes.push(priceLbl);
+  }
   if (activeFilters.search) filterNotes.push(`"${activeFilters.search}"`);
 
   if (filteredProducts.length === 0) {
@@ -811,8 +889,9 @@ export function renderProductGrid(
     return;
   }
 
-  // MODE 1: Organized Category Showcase Sections (Default on "All Appliances")
-  if (activeFilters.category === 'All Appliances' && viewMode === 'grouped') {
+  // MODE 1: Organized Category Showcase Sections (Default on "All Appliances" when not actively searching)
+  const hasSearchQuery = Boolean(activeFilters.search && activeFilters.search.trim());
+  if (activeFilters.category === 'All Appliances' && viewMode === 'grouped' && !hasSearchQuery) {
     const orderedCats = CATEGORIES.slice(1);
     const groups = orderedCats
       .map((cat) => ({
@@ -826,10 +905,10 @@ export function renderProductGrid(
       filterNotes.length ? ` &middot; ${escapeHtml(filterNotes.join(' · '))}` : ''
     }`;
 
+    const previewCount = getShelfPreviewCount();
     root.className = 'category-sections-stack';
     root.innerHTML = groups.map((group) => {
       const isExpanded = Boolean(expandedCategories[group.name]);
-      const previewCount = 4;
       const shownItems = isExpanded ? group.items : group.items.slice(0, previewCount);
       const hiddenCount = Math.max(0, group.items.length - shownItems.length);
 
@@ -865,7 +944,7 @@ export function renderProductGrid(
               </span>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <button type="button" class="btn btn-ghost btn-sm" data-toggle-cat-expand="${escapeHtml(group.name)}">
-                  ${isExpanded ? 'Show Less (Top 4)' : `Expand +${hiddenCount} More Here`}
+                  ${isExpanded ? `Show Less (Top ${previewCount})` : `Expand +${hiddenCount} More Here`}
                 </button>
                 <button type="button" class="btn btn-primary btn-sm" data-focus-category="${escapeHtml(group.name)}">
                   Open ${escapeHtml(group.name)} &rarr;
@@ -930,7 +1009,7 @@ export function renderProductGrid(
 
   if (paginationEl) {
     if (!isSingleCategory && remaining > 0) {
-      const nextStep = Math.min(24, remaining);
+      const nextStep = Math.min(20, remaining);
       const pct = Math.round((visibleSlice.length / filteredProducts.length) * 100);
       paginationEl.classList.remove('is-hidden');
       paginationEl.innerHTML = `
@@ -949,7 +1028,7 @@ export function renderProductGrid(
           </button>
         </div>
       `;
-    } else if (!isSingleCategory && filteredProducts.length > 24) {
+    } else if (!isSingleCategory && filteredProducts.length > 20) {
       paginationEl.classList.remove('is-hidden');
       paginationEl.innerHTML = `
         <div class="catalog-pagination-meta num">
@@ -1116,6 +1195,11 @@ export function renderCartDrawer(cartItems, activeTier, inventoryMap) {
     countBadge.textContent = String(totalQty);
     countBadge.dataset.count = String(totalQty);
   }
+  const mobCartBadge = document.getElementById('mob-nav-cart-badge');
+  if (mobCartBadge) {
+    mobCartBadge.textContent = totalQty > 99 ? '99+' : String(totalQty);
+    mobCartBadge.classList.toggle('is-hidden', totalQty === 0);
+  }
   if (subtitle) {
     subtitle.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'} selected`;
   }
@@ -1249,8 +1333,8 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
     return;
   }
 
-  if (titleEl) titleEl.textContent = 'Secure Checkout';
-  if (subEl) subEl.textContent = 'Authoritative stock & centavos price verification';
+  if (titleEl) titleEl.textContent = 'Checkout';
+  if (subEl) subEl.textContent = 'Fast nationwide delivery & secure payment';
 
   if (cartItems.length === 0) {
     body.innerHTML = `<div class="empty-state"><h3>Your cart is empty</h3><p>Add an appliance before checking out.</p></div>`;
@@ -1273,10 +1357,10 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
 
   body.innerHTML = `
     <div class="checkout-layout">
-      <div>
-        <!-- Step 1: Delivery Method + Customer & Shipping Details -->
+      <div class="checkout-left-col">
+        <!-- Step 1: Delivery & Recipient -->
         <div class="checkout-section">
-          <h3 class="checkout-section-title">1. Fulfillment Method &amp; Recipient Details</h3>
+          <h3 class="checkout-section-title">1. Delivery &amp; Recipient</h3>
 
           <div class="delivery-method-grid" role="radiogroup" aria-label="Delivery method">
             ${DELIVERY_METHODS.map((dm) => {
@@ -1299,37 +1383,37 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
           <div class="form-grid">
             <div class="form-row-2">
               <div class="field" data-field="chk-fullname">
-                <label for="chk-fullname">Recipient Full Name *</label>
+                <label for="chk-fullname">Full Name *</label>
                 <input type="text" id="chk-fullname" value="${escapeHtml(defaultFullName)}" placeholder="Juan Dela Cruz" required aria-describedby="err-chk-fullname">
                 <span class="field-error" id="err-chk-fullname" role="alert"></span>
               </div>
               <div class="field" data-field="chk-phone">
-                <label for="chk-phone">PH Mobile Number *</label>
-                <input type="tel" id="chk-phone" value="${escapeHtml(defaultPhone)}" placeholder="09171234567" required aria-describedby="err-chk-phone">
+                <label for="chk-phone">Mobile Number *</label>
+                <input type="tel" id="chk-phone" value="${escapeHtml(defaultPhone)}" placeholder="0917 123 4567" required aria-describedby="err-chk-phone">
                 <span class="field-error" id="err-chk-phone" role="alert"></span>
               </div>
             </div>
 
             <div id="chk-shipping-fields" class="form-grid ${isPickup ? 'is-hidden' : ''}">
               <div class="field">
-                <label for="chk-region">Shipping Region</label>
+                <label for="chk-region">Region</label>
                 <select id="chk-region">
                   ${SHIPPING_REGIONS.map((r) => `
                     <option value="${escapeHtml(r.id)}" ${r.id === selectedRegion.id ? 'selected' : ''}>
-                      ${escapeHtml(r.label)} &mdash; ${escapeHtml(r.eta)} (${subtotal >= FREE_SHIPPING_THRESHOLD ? 'FREE Standard' : formatPHP(r.baseFee)})
+                      ${escapeHtml(r.label)} &mdash; ${escapeHtml(r.eta)} (${subtotal >= FREE_SHIPPING_THRESHOLD ? 'FREE' : formatPHP(r.baseFee)})
                     </option>
                   `).join('')}
                 </select>
               </div>
               <div class="field" data-field="chk-address">
-                <label for="chk-address">Complete Street / Barangay / City Address *</label>
+                <label for="chk-address">Delivery Address *</label>
                 <input type="text" id="chk-address" value="${escapeHtml(defaultAddress)}" placeholder="Unit / House No., Street, Barangay, City" aria-describedby="err-chk-address">
                 <span class="field-error" id="err-chk-address" role="alert"></span>
               </div>
             </div>
 
             <div id="chk-pickup-fields" class="field ${isPickup ? '' : 'is-hidden'}" data-field="chk-pickup-branch">
-              <label for="chk-pickup-branch">Select E-Pliances Showroom Branch *</label>
+              <label for="chk-pickup-branch">Pickup Showroom *</label>
               <select id="chk-pickup-branch" aria-describedby="err-chk-pickup-branch">
                 ${PICKUP_BRANCHES.map((b) => `<option value="${escapeHtml(b)}" ${checkoutState.pickupBranch === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
               </select>
@@ -1337,14 +1421,14 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
             </div>
 
             <div class="field">
-              <label for="chk-note">Courier / Pickup Instructions (Optional)</label>
-              <input type="text" id="chk-note" value="${escapeHtml(defaultNote)}" placeholder="e.g., Call 30 mins before arrival / Condo gate pass ready">
+              <label for="chk-note">Delivery Note (Optional)</label>
+              <input type="text" id="chk-note" value="${escapeHtml(defaultNote)}" placeholder="Gate pass or arrival instructions">
             </div>
 
             ${user ? `
               <label class="addon-check" for="chk-save-shipping">
                 <input type="checkbox" id="chk-save-shipping" ${checkoutState.saveShipping ? 'checked' : ''}>
-                <span>Save these recipient &amp; shipping details to my E-Bulsa profile for future orders</span>
+                <span>Save shipping details for next order</span>
               </label>
             ` : ''}
 
@@ -1352,8 +1436,8 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
               <label class="addon-check ${isPickup ? 'is-hidden' : ''}" id="chk-install-wrap" for="chk-install-toggle">
                 <input type="checkbox" id="chk-install-toggle" ${checkoutState.includeInstallation ? 'checked' : ''}>
                 <span>
-                  <strong>Add Authorized Technician Installation (+${formatPHP(possibleInstallFee)})</strong><br>
-                  <span class="text-slate">Includes official warranty stamp. Shipping &amp; installation fees are excluded from the ₱1,000 points subtotal.</span>
+                  <strong>Add Technician Installation (+${formatPHP(possibleInstallFee)})</strong><br>
+                  <span class="text-slate">Authorized setup with official warranty stamp.</span>
                 </span>
               </label>
             ` : ''}
@@ -1363,8 +1447,8 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
         <!-- Step 2: Store Vouchers -->
         <div class="checkout-section">
           <div class="checkout-section-title">
-            <span>2. E-Pliances Store Vouchers</span>
-            <span class="text-slate" style="font-size:0.78rem; font-weight:600;">Stackable with E-Bulsa Points</span>
+            <span>2. Store Vouchers</span>
+            <span class="text-slate" style="font-size:0.76rem; font-weight:600;">Optional</span>
           </div>
           <div id="chk-vouchers-slot"></div>
         </div>
@@ -1387,7 +1471,7 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
                   </span>
                   <span class="points-pill num" id="chk-ebulsa-pill"></span>
                 </div>
-                <span class="payment-option-desc">Instant atomic balance deduction + loyalty points on ₱1,000+ subtotals.</span>
+                <span class="payment-option-desc">Instant wallet payment &amp; loyalty points on &#8369;1,000+ orders.</span>
 
                 ${user ? `
                   <div class="ebulsa-card-meta-strip">
@@ -1397,8 +1481,8 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
                   <div id="chk-balance-warning"></div>
                 ` : `
                   <div class="ebulsa-card-meta-strip">
-                    <span>Sign in to use your live E-Bulsa Card &amp; earn points</span>
-                    <button type="button" class="btn btn-cyan btn-sm" id="chk-inline-signin-btn">Sign in with E-Bulsa</button>
+                    <span>Connect your E-Bulsa wallet to pay &amp; earn points</span>
+                    <button type="button" class="btn btn-cyan btn-sm" id="chk-inline-signin-btn">Sign in with E-Bulsa &rarr;</button>
                   </div>
                 `}
               </div>
@@ -1409,9 +1493,9 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
               <div class="payment-option-body">
                 <div class="payment-option-head">
                   <span class="payment-option-title">Cash on Delivery (COD)</span>
-                  <span class="spec-tag">0 pts earned</span>
+                  <span class="spec-tag">No sign-in needed</span>
                 </div>
-                <span class="payment-option-desc">Pay cash upon delivery or showroom pickup. Status starts as Pending.</span>
+                <span class="payment-option-desc">Pay in cash upon delivery or store pickup.</span>
               </div>
             </label>
 
@@ -1420,13 +1504,13 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
               <div class="payment-option-body">
                 <div class="payment-option-head">
                   <span class="payment-option-title">Bank Transfer (InstaPay / PESONet)</span>
-                  <span class="spec-tag">0 pts earned</span>
+                  <span class="spec-tag">No sign-in needed</span>
                 </div>
-                <span class="payment-option-desc">Transfer to E-Pliances Philippines Corp. official corporate account. Status starts as Pending until verified.</span>
+                <span class="payment-option-desc">Direct transfer to E-Pliances PH corporate account.</span>
                 <div id="chk-bank-panel" class="bank-sim-panel ${checkoutState.paymentMethod === PAYMENT_METHODS.BANK_TRANSFER ? '' : 'is-hidden'}">
                   <div class="form-row-2">
                     <div class="field">
-                      <label for="chk-bank-channel">Receiving Bank Channel</label>
+                      <label for="chk-bank-channel">Bank Account</label>
                       <select id="chk-bank-channel">
                         <option value="BDO Unibank — Acct #0048-2910-5541 (E-Pliances PH Corp.)" ${checkoutState.bankChannel?.startsWith('BDO') ? 'selected' : ''}>BDO Unibank · 0048-2910-5541</option>
                         <option value="BPI — Acct #3191-0482-77 (E-Pliances PH Corp.)" ${checkoutState.bankChannel?.startsWith('BPI') ? 'selected' : ''}>BPI · 3191-0482-77</option>
@@ -1434,7 +1518,7 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
                       </select>
                     </div>
                     <div class="field">
-                      <label for="chk-bank-ref">InstaPay / Ref No. (Optional)</label>
+                      <label for="chk-bank-ref">Reference No. (Optional)</label>
                       <input type="text" id="chk-bank-ref" value="${escapeHtml(checkoutState.bankRef || '')}" placeholder="e.g. IP-94820174">
                     </div>
                   </div>
@@ -1446,42 +1530,77 @@ export function renderCheckoutModal(cartItems, storeState, checkoutState, claime
           <div id="chk-nudge-slot"></div>
         </div>
 
-        <!-- Step 4: Points Redemption -->
-        <div class="checkout-section">
+        <!-- Step 4: Redeem E-Bulsa Points (Shown cleanly only when signed in) -->
+        <div class="checkout-section ${user ? '' : 'is-hidden'}" id="chk-redeem-section">
           <div class="checkout-section-title">
             <span>4. Redeem E-Bulsa Points</span>
-            <span class="text-slate" style="font-size: 0.78rem; font-weight: 600;">1 pt = ₱1.00 &middot; Cap 50% of subtotal</span>
+            <span class="text-slate" style="font-size: 0.76rem; font-weight: 600;">1 pt = &#8369;1.00 &middot; Max 50%</span>
           </div>
           <div id="chk-redeem-slot"></div>
         </div>
       </div>
 
-      <!-- Sticky Order Review Summary -->
-      <aside class="checkout-summary-card">
-        <h3 style="font-size: 1rem;">Order Review</h3>
-        <div class="checkout-mini-list">
-          ${cartItems.map((i) => `
-            <div class="checkout-mini-item">
-              <span>
-                <strong class="num">${i.qty}&times;</strong> ${escapeHtml(i.name)}
-                <small style="display:block; color:var(--slate-muted);" class="num">${formatPHP(i.price)} each${i.variantLabel ? ` · ${escapeHtml(i.variantLabel)}` : ''}</small>
-              </span>
-              <strong class="num">${formatPHP(i.price * i.qty, true)}</strong>
+      <!-- Full-Height Right Receipt-Style Order Summary Panel -->
+      <aside class="checkout-summary-card" aria-label="Order Receipt Summary">
+        <div class="checkout-summary-sticky">
+          <div class="pos-receipt">
+            <div class="pos-receipt-head">
+              <div class="pos-receipt-brand">
+                ${getEPliancesMarkSvg(24)}
+                <span>E-PLIANCES PH</span>
+              </div>
+              <div class="pos-receipt-sub mono">SALES RECEIPT &middot; VAT REGISTERED</div>
+              <div class="pos-receipt-meta mono">
+                <span>${escapeHtml(new Date().toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase())}</span>
+                <span id="chk-receipt-pay-tag">E-BULSA CARD</span>
+              </div>
             </div>
-          `).join('')}
+
+            <div class="pos-receipt-divider" aria-hidden="true"></div>
+
+            <div class="pos-receipt-cols mono">
+              <span>QTY &nbsp;DESCRIPTION</span>
+              <span>AMOUNT</span>
+            </div>
+
+            <div class="checkout-mini-list pos-receipt-items">
+              ${cartItems.map((i) => `
+                <div class="checkout-mini-item pos-receipt-item">
+                  <span class="pos-receipt-item-name">
+                    <strong class="mono num">${i.qty}x</strong> ${escapeHtml(i.name)}
+                    <small class="mono num">${formatPHP(i.price)} ea${i.variantLabel ? ` · ${escapeHtml(i.variantLabel)}` : ''}</small>
+                  </span>
+                  <strong class="mono num pos-receipt-item-amt">${formatPHP(i.price * i.qty, true)}</strong>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="pos-receipt-divider" aria-hidden="true"></div>
+
+            <div id="chk-totals-slot" class="pos-receipt-totals"></div>
+
+            <div id="chk-error-box" class="form-alert is-hidden" role="alert"></div>
+
+            <div class="pos-receipt-cta-wrap">
+              <button type="button" class="btn btn-primary btn-lg btn-block" id="place-order-submit-btn">
+                Buy Now
+              </button>
+            </div>
+
+            <div class="pos-receipt-divider pos-receipt-divider--tight" aria-hidden="true"></div>
+
+            <div class="pos-receipt-footer">
+              <div class="pos-receipt-barcode" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span class="pos-receipt-foot-note mono">12% VAT INCL. &middot; POINTS CREDIT ON DELIVERY</span>
+            </div>
+          </div>
         </div>
-
-        <div id="chk-totals-slot" style="display:flex; flex-direction:column; gap:9px; padding-top:10px; border-top:1px solid var(--border-subtle);"></div>
-
-        <div id="chk-error-box" class="form-alert is-hidden" role="alert"></div>
-
-        <button type="button" class="btn btn-primary btn-lg btn-block" id="place-order-submit-btn">
-          Place Order
-        </button>
-
-        <p class="text-slate" style="font-size: 0.74rem; text-align: center;">
-          Prices and stock are verified atomically on submission. Points credit once delivery is confirmed.
-        </p>
       </aside>
     </div>
   `;
@@ -1640,7 +1759,7 @@ export function syncCheckoutDynamicAreas(cartItems, storeState, checkoutState, c
       nudgeSlot.innerHTML = `
         <div class="nudge-banner nudge-banner--progress">
           <div class="progress-header">
-            <span>Add ${formatPHP(totals.threshold.remaining)} more in appliances (excl. delivery/install) to earn E-Bulsa points</span>
+            <span>Add ${formatPHP(totals.threshold.remaining)} more to earn E-Bulsa points</span>
             <span class="num">${formatPHP(subtotal)} / ${formatPHP(MIN_SUBTOTAL_FOR_POINTS)}</span>
           </div>
           <div class="progress-track">
@@ -1651,8 +1770,8 @@ export function syncCheckoutDynamicAreas(cartItems, storeState, checkoutState, c
     } else if (checkoutState.paymentMethod !== PAYMENT_METHODS.EBULSA_CARD) {
       nudgeSlot.innerHTML = `
         <div class="nudge-banner">
-          <span>⚡ Switch to E-Bulsa Card to earn <strong>${formatNumber(totals.potentialEbulsaPoints)} pts</strong> (worth ${formatPHP(totals.potentialEbulsaPoints, true)})!</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="nudge-switch-ebulsa-btn">Switch to E-Bulsa Card</button>
+          <span>&#9889; Switch to E-Bulsa Card to earn <strong>${formatNumber(totals.potentialEbulsaPoints)} pts</strong> (${formatPHP(totals.potentialEbulsaPoints, true)})</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="nudge-switch-ebulsa-btn">Use E-Bulsa</button>
         </div>
       `;
     } else {
@@ -1720,7 +1839,17 @@ export function syncCheckoutDynamicAreas(cartItems, storeState, checkoutState, c
     }
   }
 
-  // Right-side Order Totals
+  // Update live payment method stamp on the thermal receipt header
+  const receiptPayTag = document.getElementById('chk-receipt-pay-tag');
+  if (receiptPayTag) {
+    receiptPayTag.textContent = checkoutState.paymentMethod === PAYMENT_METHODS.EBULSA_CARD
+      ? 'E-BULSA CARD'
+      : checkoutState.paymentMethod === PAYMENT_METHODS.COD
+        ? 'CASH ON DELIVERY'
+        : 'BANK TRANSFER';
+  }
+
+  // Right-side Receipt Totals
   const totalsSlot = document.getElementById('chk-totals-slot');
   if (totalsSlot) {
     const shippingLabel = checkoutState.deliveryMethod === 'PICKUP'
@@ -1730,49 +1859,49 @@ export function syncCheckoutDynamicAreas(cartItems, storeState, checkoutState, c
         : `Standard (${selectedRegion.eta})`;
 
     totalsSlot.innerHTML = `
-      <div class="summary-row">
-        <span>Product Subtotal</span>
-        <strong>${formatPHP(totals.subtotal, true)}</strong>
+      <div class="summary-row pos-receipt-line">
+        <span>Subtotal</span>
+        <strong class="mono">${formatPHP(totals.subtotal, true)}</strong>
       </div>
-      <div class="summary-row" style="font-size:0.78rem;">
+      <div class="summary-row pos-receipt-line pos-receipt-line--muted">
         <span>12% VAT (Included)</span>
-        <strong>${formatPHP(totals.vatIncluded, true)}</strong>
+        <strong class="mono">${formatPHP(totals.vatIncluded, true)}</strong>
       </div>
-      <div class="summary-row">
+      <div class="summary-row pos-receipt-line">
         <span>${escapeHtml(shippingLabel)}</span>
-        <strong>${totals.shippingFee === 0 ? '<span class="text-green">FREE</span>' : formatPHP(totals.shippingFee, true)}</strong>
+        <strong class="mono">${totals.shippingFee === 0 ? '<span class="text-green">FREE</span>' : formatPHP(totals.shippingFee, true)}</strong>
       </div>
       ${totals.installationFee > 0 ? `
-        <div class="summary-row">
-          <span>Authorized Installation</span>
-          <strong>${formatPHP(totals.installationFee, true)}</strong>
+        <div class="summary-row pos-receipt-line">
+          <span>Technician Install</span>
+          <strong class="mono">${formatPHP(totals.installationFee, true)}</strong>
         </div>
       ` : ''}
       ${totals.voucherDiscount > 0 ? `
-        <div class="summary-row summary-row--discount">
-          <span>${totals.shippingVoucherDiscount > 0 ? 'Shipping Voucher' : 'Voucher'} (${escapeHtml(activeVoucherObj.code)})</span>
-          <strong>-${formatPHP(totals.voucherDiscount, true)}</strong>
+        <div class="summary-row summary-row--discount pos-receipt-line">
+          <span>Voucher (${escapeHtml(activeVoucherObj.code)})</span>
+          <strong class="mono">-${formatPHP(totals.voucherDiscount, true)}</strong>
         </div>
       ` : ''}
       ${totals.discountFromPoints > 0 ? `
-        <div class="summary-row summary-row--discount">
-          <span>E-Bulsa Points (${formatNumber(totals.discountFromPoints)} pts)</span>
-          <strong>-${formatPHP(totals.discountFromPoints, true)}</strong>
+        <div class="summary-row summary-row--discount pos-receipt-line">
+          <span>Points (${formatNumber(totals.discountFromPoints)} pts)</span>
+          <strong class="mono">-${formatPHP(totals.discountFromPoints, true)}</strong>
         </div>
       ` : ''}
-      <div class="summary-row summary-row--total">
-        <span>Grand Total</span>
-        <span>${formatPHP(totals.totalPaid, true)}</span>
+      <div class="pos-receipt-total-band">
+        <span class="pos-receipt-total-label">TOTAL DUE</span>
+        <span class="pos-receipt-total-amt mono num">${formatPHP(totals.totalPaid, true)}</span>
       </div>
       ${totals.pointsEarned > 0 ? `
-        <div class="checkout-points-preview">
-          <span>★ Pending Points to Earn</span>
-          <span class="num">+${formatNumber(totals.pointsEarned)} pts</span>
+        <div class="checkout-points-preview pos-receipt-pts-stamp">
+          <span>&#9733; E-BULSA REWARDS</span>
+          <span class="mono num">+${formatNumber(totals.pointsEarned)} PTS</span>
         </div>
       ` : `
-        <div class="summary-row" style="font-size:0.79rem;">
-          <span>Points to Earn</span>
-          <strong>0 pts</strong>
+        <div class="summary-row pos-receipt-line pos-receipt-line--muted">
+          <span>E-Bulsa Points</span>
+          <strong class="mono">0 pts</strong>
         </div>
       `}
     `;
@@ -1780,17 +1909,26 @@ export function syncCheckoutDynamicAreas(cartItems, storeState, checkoutState, c
 
   const submitBtn = document.getElementById('place-order-submit-btn');
   if (submitBtn && !checkoutState.submitting) {
-    if (!user) {
+    if (checkoutState.paymentMethod === PAYMENT_METHODS.EBULSA_CARD && !user) {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Sign in with E-Bulsa to Checkout';
+      submitBtn.className = 'btn btn-cyan btn-lg btn-block';
+      submitBtn.textContent = 'Sign in with E-Bulsa to Pay →';
     } else if (insufficientBalance) {
       submitBtn.disabled = true;
+      submitBtn.className = 'btn btn-primary btn-lg btn-block';
       submitBtn.textContent = 'Insufficient E-Bulsa Balance';
+    } else if (checkoutState.paymentMethod === PAYMENT_METHODS.EBULSA_CARD) {
+      submitBtn.disabled = false;
+      submitBtn.className = 'btn btn-primary btn-lg btn-block';
+      submitBtn.textContent = `Buy Now · Pay ${formatPHP(totals.totalPaid, true)} with E-Bulsa`;
+    } else if (checkoutState.paymentMethod === PAYMENT_METHODS.COD) {
+      submitBtn.disabled = false;
+      submitBtn.className = 'btn btn-primary btn-lg btn-block';
+      submitBtn.textContent = `Buy Now · Cash on Delivery (${formatPHP(totals.totalPaid, true)})`;
     } else {
       submitBtn.disabled = false;
-      submitBtn.textContent = checkoutState.paymentMethod === PAYMENT_METHODS.EBULSA_CARD
-        ? `Pay ${formatPHP(totals.totalPaid, true)} with E-Bulsa Card`
-        : `Place Order (${formatPHP(totals.totalPaid, true)})`;
+      submitBtn.className = 'btn btn-primary btn-lg btn-block';
+      submitBtn.textContent = `Buy Now · Bank Transfer (${formatPHP(totals.totalPaid, true)})`;
     }
   }
 }
@@ -1934,14 +2072,14 @@ export function renderOrdersLoyaltyModal(
     vouchersTabBadge.textContent = String(activeVouchersCount);
   }
 
-  if (!u) {
+  if (!u && activeTab !== 'orders') {
     body.innerHTML = `
       <div class="empty-state">
-        <h3>Protected Member Area</h3>
-        <p>Sign in or create a free E-Bulsa account to unlock 3 Free Welcome Vouchers, +100 bonus points, order history, and tier-exclusive perks.</p>
+        <h3>Link Your E-Bulsa Wallet</h3>
+        <p>Sign in on the E-Bulsa website to sync your live balance, card, points, and member vouchers.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-          <button type="button" class="btn btn-cyan" id="orders-signin-prompt-btn">Sign in with E-Bulsa</button>
-          <button type="button" class="btn btn-navy" id="orders-signup-prompt-btn">Create Free Account</button>
+          <button type="button" class="btn btn-cyan" id="orders-signin-prompt-btn">Sign in with E-Bulsa &rarr;</button>
+          <button type="button" class="btn btn-navy" id="orders-signup-prompt-btn">Create E-Bulsa Account &rarr;</button>
         </div>
       </div>
     `;
@@ -2144,12 +2282,13 @@ export function renderOrdersLoyaltyModal(
         `)}
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border-subtle);">
+      <div class="loyalty-modal-footer-bar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border-subtle);">
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-cyan btn-sm" id="open-ebulsa-site-btn">Open E-Bulsa Wallet &rarr;</button>
           ${storeState.isDemoMode ? `
-            <button type="button" class="btn btn-cyan btn-sm" id="demo-topup-btn">+₱25,000 Demo Cash-In</button>
+            <button type="button" class="btn btn-yellow btn-sm" id="demo-topup-btn">+&#8369;25,000 Top-Up</button>
           ` : ''}
-          <button type="button" class="btn btn-secondary btn-sm" data-switch-orders-tab="orders">View My Orders (${storeState.orders.length})</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-switch-orders-tab="orders">My Orders (${storeState.orders.length})</button>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="logout-ebulsa-btn">Sign Out</button>
       </div>
